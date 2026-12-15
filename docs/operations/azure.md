@@ -95,3 +95,19 @@ Si `docker compose pull caddy` responde `unauthorized`, el paquete quedó privad
 - Aprobación de los tutores sobre el alojamiento de datos fuera de Colombia (Ley 1581).
 - Tras un cambio en `compose.yaml` (por ejemplo `WEB_CONCURRENCY`): `deploy.sh $H sync` y `deploy.sh $H up`; no es automático.
 - Si crece el uso, cambiar el tamaño de la VM (por ejemplo, B2als v2 con 4 GB) sin perder el disco.
+
+## Base de datos con DBeaver por túnel SSH
+
+Crea una conexión **PostgreSQL** y configura estos campos:
+
+| Pestaña | Campo | Valor |
+|---|---|---|
+| Principal | Host / puerto | `127.0.0.1` / `5432` |
+| Principal | Base de datos / usuario | `vigia` / `vigia` |
+| Principal | Contraseña | `VIGIA_DB_PASSWORD` del archivo `/opt/vigia/.env` **del servidor** |
+| SSH | Usar túnel SSH | Activado |
+| SSH | Host / puerto | `vigia-5dfe.mexicocentral.cloudapp.azure.com` / `22` |
+| SSH | Usuario | `vigia` |
+| SSH | Autenticación | Llave pública; selecciona tu archivo de llave privada autorizado (en el equipo del proyecto: `~/.ssh/vigia_azure`) |
+
+El administrador puede consultar la contraseña dentro de una sesión SSH en la VM. Es distinta de las credenciales de personas de VIGIA y se genera durante el despliegue; no uses el `.env` local. En esta configuración, el transporte hasta la VM se cifra con SSH y no se configura SSL adicional en PostgreSQL. Prueba el túnel y luego la conexión. No hace falta abrir el puerto 5432 en el firewall de Azure. Si cambia tu IP pública, sigue la [guía para restablecer el acceso SSH](#si-cambia-tu-ip-ssh-bloqueado).
